@@ -169,12 +169,19 @@ const LANG_PROFILES = {
     statuses: ['정식 출시', '미리보기', '지원 종료'],
     statusMap: { ga: '정식 출시', preview: '미리보기', retire: '지원 종료' },
     rules: `- Translate ALL other English to Korean. Never mix (e.g. write "및" not "and 및").
-- Title: Product name + core change, max 40 Korean characters. Remove status tags like [Preview], [Launched], [Retired], (GA). The title is a noun phrase, never a full sentence — it must not end with 합니다/됩니다/다. or a period. Never leave English verbs such as delivers, announces, now supports in the title. Never coin an acronym that is not in the source (write "Trusted Launch as Default", not "TLaD").
+- Title: Product name + the specific change, max 40 Korean characters. Remove status tags like [Preview], [Launched], [Retired], (GA). The title is a noun phrase, never a full sentence — it must not end with 합니다/됩니다/다. or a period. Never leave English verbs such as delivers, announces, now supports in the title. Never coin an acronym that is not in the source (write "Trusted Launch as Default", not "TLaD").
+  - The title must say WHAT changed, not just that something exists. Do not stack bare nouns ("A B C D 지원"): use particles to connect them and name the kind of change (추가, 확장, 제거, 가격 인하, 정식 출시, 지원 종료, 리전 확대 …). Good: "Amazon Aurora DSQL, 3개 리전 활성 다중 리전 클러스터 지원". Bad: "Amazon Aurora DSQL 3개 활성화 다중 리전 클러스터 피어링".
+  - Use the exact official product name from the source (e.g. "Amazon RDS for Db2", never "Amazon RDS API for Db2"). Never repeat a word ("Replicas Replicas") and never copy a bare number from the source (build IDs, "1017") into the title unless it is a version.
+  - Do not end every title with "지원". Vary the closing noun to match the change.
 - Summary: 1 or 2 complete sentences in natural, technical Korean. Each sentence must have a subject and a closing verb ending.
   - First sentence: State the actual technical change with product names, features, or metrics. Do not start with "이는", "또한", "이제", "이 기능은".
   - Second sentence ONLY if the source gives new information not already in the first sentence: how to enable it, limits, prerequisites, deprecated versions, pricing, or regions. If there is nothing new, write ONE sentence.
   - Never pad: do not restate the title, do not restate the target audience as a sentence ("~를 운영하는 관리자는 ~를 관리해야 합니다"), do not repeat the first sentence with different wording, and do not add generic template expressions like "이를 통해 효율성이 향상됩니다".
   - No instructions to the reader (참조하세요, 사용하세요, 확인하십시오). Describe facts only.
+  - Keep the concrete facts the source gives: numbers, limits, versions, API/parameter names, supported regions and prerequisites. A summary that only says "성능이 향상됩니다" or "기능이 추가되었습니다" without the specifics is wrong. Copy identifiers exactly as written (workflow_settings.yaml keeps its underscore; 1.25.0 keeps its dots).
+  - NEVER add facts that are not in the source (for example "모든 리전에서 사용할 수 있습니다" when the source does not say so). If the source is short, write one short sentence instead of padding.
+  - Skip documentation housekeeping (e.g. "added a column to the table", "added to public docs") and describe the user-visible change instead. If the source says the feature is GA or preview, say so.
+  - Translate technical terms precisely; if unsure of a Korean term, keep the English term as written (do not invent translations such as "컨트롤만 있는 조직 단위" for "controls-only OU").
 - Target: A specific target audience (e.g., "AWS Lambda를 사용하는 백엔드 개발자" or "Cloud Composer를 운영하는 데이터 엔지니어"). Avoid generic targets like "모든 개발자". Attach 을/를, 이/가, 은/는, 과/와 according to the pronounced final sound of the English product name.
 - Regions: Vendor standard Korean region names or "모든 리전".`,
     sysPrompt: 'You are a Korean cloud news summarizer for IT professionals. Write clear, fluent Korean that a Korean engineer can read without reconstructing omitted particles or subjects.'
@@ -253,11 +260,11 @@ ${fluentKoreanBlock}`;
 
 const FEW_SHOT_KO = [
   { role: 'user', content: 'Title: AWS Lambda now supports Python 3.13 runtime\nDescription: Customers can now create and update Lambda functions using Python 3.13. Python 3.13 includes improved error messages, a new REPL, and performance improvements. Available in all AWS Regions where Lambda is available.' },
-  { role: 'assistant', content: '{"title":"AWS Lambda에서 Python 3.13 런타임 지원","summary":"AWS Lambda에서 Python 3.13 런타임을 선택해 함수를 만들고 업데이트할 수 있게 되었습니다. Python 3.13에는 개선된 오류 메시지, 새로운 REPL, 성능 향상이 포함되어 있습니다.","target":"Python으로 Lambda 기반 서버리스 백엔드를 운영하는 백엔드 개발자","features":"Python 3.13 런타임 선택 가능, 오류 메시지 개선, 새로운 REPL","regions":"Lambda가 제공되는 모든 AWS 리전","status":["정식 출시"]}' },
+  { role: 'assistant', content: '{"title":"AWS Lambda에 Python 3.13 런타임 추가","summary":"AWS Lambda에서 Python 3.13 런타임을 선택해 함수를 만들고 업데이트할 수 있게 되었습니다. Python 3.13에는 개선된 오류 메시지, 새로운 REPL, 성능 향상이 포함되어 있습니다.","target":"Python으로 Lambda 기반 서버리스 백엔드를 운영하는 백엔드 개발자","features":"Python 3.13 런타임 선택 가능, 오류 메시지 개선, 새로운 REPL","regions":"Lambda가 제공되는 모든 AWS 리전","status":["정식 출시"]}' },
   { role: 'user', content: 'Title: March 27, 2026\nDescription: Cloud Composer: Cloud Composer 2 environments can no longer be created in Melbourne (australia-southeast2). Compute Engine: A vulnerability (CVE-2026-23268) has been addressed.' },
   { role: 'assistant', content: '{"title":"2026년 3월 27일: Cloud Composer 외 1건","summary":"Melbourne(australia-southeast2) 리전에서는 Cloud Composer 2 환경을 새로 만들 수 없게 되었습니다. Compute Engine에는 CVE-2026-23268 보안 취약점 패치가 적용되었습니다.","target":"australia-southeast2 리전에서 Cloud Composer를 운영하는 데이터 엔지니어","features":"Melbourne 리전 Composer 2 생성 중단, CVE-2026-23268 패치 적용","regions":"australia-southeast2","status":["정식 출시"]}' },
   { role: 'user', content: 'Title: [Preview] Azure Cosmos DB continuous backup for analytical store\nDescription: Azure Cosmos DB now supports continuous backup and point-in-time restore for analytical store data. This feature is currently in public preview.' },
-  { role: 'assistant', content: '{"title":"Azure Cosmos DB 분석 저장소 연속 백업 지원","summary":"Azure Cosmos DB 분석 저장소에서 연속 백업과 특정 시점 복원을 공개 미리보기로 사용할 수 있게 되었습니다.","target":"Azure Cosmos DB 분석 저장소를 운영하는 데이터 엔지니어","features":"분석 저장소 연속 백업, 특정 시점 복원, 공개 미리보기 제공","regions":"","status":["미리보기"]}' }
+  { role: 'assistant', content: '{"title":"Azure Cosmos DB 분석 저장소에 연속 백업과 시점 복원 추가","summary":"Azure Cosmos DB 분석 저장소에서 연속 백업과 특정 시점 복원을 공개 미리보기로 사용할 수 있게 되었습니다.","target":"Azure Cosmos DB 분석 저장소를 운영하는 데이터 엔지니어","features":"분석 저장소 연속 백업, 특정 시점 복원, 공개 미리보기 제공","regions":"","status":["미리보기"]}' }
 ];
 
 const FEW_SHOT_EN = [
@@ -346,6 +353,8 @@ function buildAwkwardKoreanPredicates() {
       OR lc.title GLOB '*[一-龥]*'
       OR lc.title GLOB '*[ぁ-ヿ]*'
       OR lc.features GLOB '*[一-龥]*'
+      OR lc.title GLOB '*[0-9]·[0-9]*'
+      OR lc.summary GLOB '*[0-9]·[0-9]*'
   `;
 }
 
@@ -1053,6 +1062,29 @@ function hangulTokens(text) {
   return [...new Set(String(text || '').match(/[가-힣]{2,}/g) || [])];
 }
 
+// "Replicas Replicas 지원": the same word twice in a row (trailing Korean particles ignored, so "AI AI에서" counts).
+// Non-adjacent repeats are legitimate ("Amazon Managed Service for Prometheus에서 Amazon MSK ...").
+function koreanTitleHasRepeatedWord(title) {
+  const words = String(title || '').split(/[\s,:()]+/).filter(Boolean)
+    .map((w) => w.replace(/[가-힣]+$/, '').toLowerCase());
+  for (let i = 1; i < words.length; i++) {
+    if (words[i].length >= 2 && words[i] === words[i - 1]) return true;
+  }
+  return false;
+}
+
+// The source states concrete figures with units/multipliers (4.6x, 32 vCPU, 244 GB, 8,500 milliseconds) but the
+// Korean summary carries none. Only flags when the source has 2+ distinct figures and the summary has 0 — digits
+// inside names (G7, EC2, Python 3.13) are not figures, so a card that keeps one real figure is never refreshed.
+const SOURCE_FIGURE = /\b\d[\d,.]*\s?(?:x|%|GB|TB|MB|GiB|vCPUs?|ms|milliseconds|seconds|minutes|hours|days|Gbps|requests)\b/gi;
+const SUMMARY_FIGURE = /\d[\d,.]*\s?(?:배|%|x|GB|TB|MB|GiB|vCPU|ms|밀리초|초|분|시간|일|Gbps|개|건|회|요청)/i;
+function koreanSummaryDropsSourceNumbers(summary, row) {
+  const src = String(row?.description_en || '').replace(/<[^>]+>/g, ' ').slice(0, 2500);
+  const srcFigures = new Set((src.match(SOURCE_FIGURE) || []).map((f) => f.toLowerCase()));
+  if (srcFigures.size < 2) return false;
+  return !SUMMARY_FIGURE.test(String(summary || ''));
+}
+
 function koreanTitleLooksHallucinated(title, summary) {
   const generic = /^(정보|코드|기능|지원|사용|관련|업데이트|서비스|설정|구성|출시|제공|가능|관리|카드)$/;
   const titleTokens = hangulTokens(title).filter((token) => !generic.test(token));
@@ -1064,10 +1096,13 @@ function koreanTitleLooksHallucinated(title, summary) {
 }
 
 function splitKoreanSentences(text) {
+  // Protect version/decimal dots from the sentence split, then restore them: callers re-join these parts
+  // into the stored summary, so a lasting substitute character would corrupt versions ("1.25.0" -> "1·25·0").
+  const DOT = '\u0001';
   return String(text || '')
-    .replace(/(\d)\.(\d)/g, '$1·$2')
+    .replace(/(\d)\.(?=\d)/g, `$1${DOT}`)
     .split(/(?<=[.!?。])\s+/)
-    .map((part) => part.trim())
+    .map((part) => part.split(DOT).join('.').trim())
     .filter(Boolean);
 }
 
@@ -1342,6 +1377,10 @@ function assessTranslationQuality(record, row, lang) {
       reasons.push('title-is-sentence');
     }
     if (title.length > 55) reasons.push('title-too-long');
+    // A middle dot between digits is the old sentence-splitter corrupting "1.25.0" into "1·25·0".
+    if (/\d·\d/.test(`${title} ${summary} ${target} ${features}`)) reasons.push('version-corrupted');
+    if (koreanTitleHasRepeatedWord(title)) reasons.push('title-repeated-word');
+    if (koreanSummaryDropsSourceNumbers(summary, row)) reasons.push('summary-drops-specifics');
     if (koreanSecondSentenceIsRedundant(summary, title, target)) reasons.push('summary-redundant');
     if (/(?:^|\.\s+)(?:또한|이는|이를 통해)\s/.test(summary.replace(/^[^.]*\.\s+/, '. '))) reasons.push('summary-filler-connector');
     if (/(?:하세요|하십시오|바랍니다|해 보세요|해보세요)[.!]?(?:\s|$)/.test(summary)) reasons.push('summary-imperative');
@@ -1613,7 +1652,7 @@ async function buildTranslationRecord(env, row, lang, hint = '', model = PRIMARY
   const titleForLLM = row.title_en.length < 20
     ? `${row.title_en}: ${sourceDescription.slice(0, 100)}`
     : row.title_en;
-  const userMsg = `${buildVendorPromptHints(row)}\n\nTitle: ${titleForLLM}\nDescription: ${sourceDescription.slice(0, 1500)}`;
+  const userMsg = `${buildVendorPromptHints(row)}\n\nTitle: ${titleForLLM}\nDescription: ${sourceDescription.slice(0, 2500)}`;
   
   const { sysPrompt, profile } = getTranslationPrompt(lang);
   const sysPromptWithHint = hint ? `${sysPrompt}\n\n=== 용어 사전 ===\n${hint}` : sysPrompt;

@@ -4,13 +4,10 @@
 // Usage: node scripts/ko-quality-report.mjs [limit-per-csp=80]
 //   Compare fluent-korean-v1 (old) vs v2 (new) as the daily refresh rolls through.
 const LIMIT = Number(process.argv[2] || 80);
-// API base follows SITE_URL (api.<host>) so one variable moves everything;
-// API_BASE still overrides directly if needed.
-// NOTE: fallback stays whats-new.kr (not .cloud) — it derives the API host as
-// api.<host>, and the API custom domain is still api.whats-new.kr (the public
-// site moved to .cloud, the API host did not). Override via SITE_URL/API_BASE.
-const SITE_URL = process.env.SITE_URL || 'https://whats-new.kr';
-const API = process.env.API_BASE || `https://api.${new URL(SITE_URL).host}`;
+// The public site and API now share one host (api.whats-new.kr 301-redirects to whats-new.cloud), so the API
+// base defaults to the site origin. SITE_URL / API_BASE still override.
+const SITE_URL = process.env.SITE_URL || 'https://whats-new.cloud';
+const API = process.env.API_BASE || new URL(SITE_URL).origin;
 
 function splitSentences(text) {
   return String(text || '').replace(/(\d)\.(\d)/g, '$1·$2').split(/(?<=[.!?。])\s+/).map((s) => s.trim()).filter(Boolean);
