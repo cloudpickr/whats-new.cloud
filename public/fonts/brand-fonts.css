@@ -5,16 +5,24 @@
  * remove+re-add made Chrome skip re-applying @font-face to already-painted
  * text, so brand fonts only appeared after a full refresh. */
 
-/* Amazon Ember (AWS) — self-hosted */
+/* Ember Modern Text UI (AWS) — self-hosted, Latin subset extracted from the AWS web fonts
+ * (© Amazon.com, Inc. — proprietary; shipped at owner's decision, like Oracle Sans below).
+ * No Hangul glyphs: Korean falls back to the next family in the stack (Pretendard).
+ * The 400 file is the NightMode cut (weight class 350), which is what AWS serves for 400. */
 @font-face {
-  font-family: 'Amazon Ember';
-  src: url('/fonts/amazon-ember-400.woff2') format('woff2');
+  font-family: 'Ember Modern Text UI';
+  src: url('/fonts/ember-modern-text-ui-400.woff2') format('woff2');
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
-  font-family: 'Amazon Ember';
-  src: url('/fonts/amazon-ember-700.woff2') format('woff2');
-  font-weight: 700; font-style: normal; font-display: swap;
+  font-family: 'Ember Modern Text UI';
+  src: url('/fonts/ember-modern-text-ui-500.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Ember Modern Text UI';
+  src: url('/fonts/ember-modern-text-ui-600.woff2') format('woff2');
+  font-weight: 600 700; font-style: normal; font-display: swap;
 }
 
 /* Segoe UI Web (Azure) — Microsoft CDN */

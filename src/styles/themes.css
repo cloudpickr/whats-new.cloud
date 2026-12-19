@@ -60,7 +60,7 @@
 }
 
 /* ============================================
-   AWS — Amazon Ember (aws.amazon.com) type + Cloudscape
+   AWS — Ember Modern Text UI (aws.amazon.com) type + Cloudscape
    semantics: dense, bordered, no card shadow. Status colours from
    Cloudscape StatusIndicator, rendered as chips for site-wide consistency (success #037F0C / info #0972D3 / warning #8D6605 /
    error #D91515 / inactive #5F6B7A), 2px blue focus ring.
@@ -69,7 +69,7 @@
   --color-primary: #0972D3; --color-accent: #FF9900;
   --color-bg: #F2F3F3; --color-surface: #FFFFFF; --color-border: #D5DBDB;
   --color-text-primary: #000716; --color-text-secondary: #5F6B7A;
-  --font-family: 'Amazon Ember', -apple-system, 'Apple SD Gothic Neo', 'Pretendard Variable', sans-serif;
+  --font-family: 'Ember Modern Text UI', -apple-system, 'Apple SD Gothic Neo', 'Pretendard Variable', sans-serif;
   --font-weight-title: 700;
   --radius: 8px; --card-radius: 8px; --chip-radius: 20px; --input-radius: 8px; --badge-radius: 4px; --btn-radius: 4px;
   --nav-bg: #232F3E; --nav-height: 56px;
