@@ -115,7 +115,7 @@ API 접근은 보안 및 용도에 따라 4개 계층으로 구분됩니다.
 | 페이지 | 테마 | 영문 폰트 | 한글 폰트 |
 |--------|------|----------|----------|
 | Home | 중립 인디고 | Pretendard Variable | Pretendard Variable |
-| /aws | Cloudscape | Amazon Ember | Noto Sans KR |
+| /aws | Cloudscape | Ember Modern Text UI | Noto Sans KR |
 | /gcp | Material 3 | Google Sans | Noto Sans KR |
 | /azure | Fluent UI 2 | Segoe UI | Noto Sans KR |
 | /oci | Oracle Redwood | Oracle Sans | Noto Sans KR |

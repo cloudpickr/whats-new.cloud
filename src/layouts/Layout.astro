@@ -59,7 +59,7 @@ const fontPreload: Record<string, string> = Object.fromEntries(
         --color-text-primary: ${vendor === 'aws' ? '#000716' : vendor === 'gcp' ? '#202124' : vendor === 'azure' ? '#242424' : vendor === 'oci' ? '#201A17' : '#101828'};
         --nav-bg: ${vendor === 'aws' || vendor === 'home' ? '#232F3E' : vendor === 'oci' ? '#3A3632' : vendor === 'gcp' ? '#FFFFFF' : '#FFFFFF'};
         --color-border: ${vendor === 'aws' ? '#D5DBDB' : vendor === 'gcp' ? 'transparent' : vendor === 'azure' ? '#EDEBE9' : vendor === 'oci' ? '#E4DEDA' : '#E4E7EC'};
-        --font-family: ${vendor === 'aws' ? "'Amazon Ember', -apple-system, 'Apple SD Gothic Neo', 'Pretendard Variable', sans-serif" : vendor === 'gcp' ? "'Google Sans', Roboto, -apple-system, 'Apple SD Gothic Neo', 'Pretendard Variable', sans-serif" : vendor === 'azure' ? "'Segoe UI Web', 'Segoe UI', -apple-system, 'Apple SD Gothic Neo', 'Pretendard Variable', sans-serif" : vendor === 'oci' ? "'Oracle Sans', -apple-system, 'Apple SD Gothic Neo', 'Helvetica Neue', 'Segoe UI', Roboto, 'Pretendard Variable', sans-serif" : "'Pretendard Variable', -apple-system, 'Apple SD Gothic Neo', system-ui, sans-serif"};
+        --font-family: ${vendor === 'aws' ? "'Ember Modern Text UI', -apple-system, 'Apple SD Gothic Neo', 'Pretendard Variable', sans-serif" : vendor === 'gcp' ? "'Google Sans', Roboto, -apple-system, 'Apple SD Gothic Neo', 'Pretendard Variable', sans-serif" : vendor === 'azure' ? "'Segoe UI Web', 'Segoe UI', -apple-system, 'Apple SD Gothic Neo', 'Pretendard Variable', sans-serif" : vendor === 'oci' ? "'Oracle Sans', -apple-system, 'Apple SD Gothic Neo', 'Helvetica Neue', 'Segoe UI', Roboto, 'Pretendard Variable', sans-serif" : "'Pretendard Variable', -apple-system, 'Apple SD Gothic Neo', system-ui, sans-serif"};
       }
       [data-theme="dark"] {
         --color-bg: ${vendor === 'aws' ? '#0F1B2A' : vendor === 'gcp' ? '#1A1C1E' : vendor === 'azure' ? '#141312' : vendor === 'oci' ? '#15100D' : '#0C0E14'};
@@ -344,7 +344,7 @@ const fontPreload: Record<string, string> = Object.fromEntries(
       // page-load forces the browser to resolve + apply it to the new document.
       (function () {
         var BRAND = {
-          aws: 'Amazon Ember',
+          aws: 'Ember Modern Text UI',
           gcp: 'Google Sans',
           azure: 'Segoe UI Web',
           oci: 'Oracle Sans',

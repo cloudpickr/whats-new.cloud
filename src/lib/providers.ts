@@ -44,9 +44,9 @@ export const PROVIDERS: Record<string, Provider> = {
     nav: 'AWS',
     color: '#FF9900',
     accent: '#232F3E',
-    font: "'Amazon Ember', sans-serif",
+    font: "'Ember Modern Text UI', sans-serif",
     official: { name: "AWS What's New", url: 'https://aws.amazon.com/new/' },
-    fontPreload: '/fonts/amazon-ember-400.woff2',
+    fontPreload: '/fonts/ember-modern-text-ui-400.woff2',
     category: 'csp',
   },
   gcp: {
