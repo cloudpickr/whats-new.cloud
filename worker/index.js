@@ -107,7 +107,7 @@ const FLUENT_REFRESH_BATCH_SIZE = 4;
 // one and already soft-passes inside the translation pipeline.
 const SOFT_QUALITY_REASONS = new Set(['title-too-long']);
 // Bump when the hard/soft split changes so stored decisions are scored again.
-const QUALITY_REFRESH_RULE = 'hard-v1';
+const QUALITY_REFRESH_RULE = 'hard-v2';
 const QUALITY_REFRESH_SCORE_BATCH = 20;
 // Default daily cap for the OPTIONAL fluent-Korean refresh pass (re-polishing
 // cards that already passed translation + AI review). This never gates new
