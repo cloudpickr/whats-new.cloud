@@ -107,7 +107,7 @@ const FLUENT_REFRESH_BATCH_SIZE = 4;
 // one and already soft-passes inside the translation pipeline.
 const SOFT_QUALITY_REASONS = new Set(['title-too-long']);
 // Bump when the hard/soft split changes so stored decisions are scored again.
-const QUALITY_REFRESH_RULE = 'hard-v2';
+const QUALITY_REFRESH_RULE = 'hard-v3';
 const QUALITY_REFRESH_SCORE_BATCH = 20;
 // Default daily cap for the OPTIONAL fluent-Korean refresh pass (re-polishing
 // cards that already passed translation + AI review). This never gates new
@@ -1756,7 +1756,8 @@ async function runTranslationPipeline(env, row, lang, reason = 'backlog', hint =
   const quality = assessTranslationQuality(finalRecord, row, lang);
   // Soft rules: worth one retry with a hint, but a long title should not leave the card stuck on the old text.
   const onlySoft = !quality.pass && qualityRefreshAction(quality.reasons) === 'skip';
-  if (onlySoft && reason === 'quality_retry') {
+  // A refresh only runs for cards with a hard defect, so a candidate with just a long title is still an improvement.
+  if (onlySoft && (reason === 'quality_retry' || reason === 'quality_refresh')) {
     console.log(`quality soft-pass article=${row.id} lang=${lang} reasons=${quality.reasons.join(',')}`);
     quality.pass = true;
   }
