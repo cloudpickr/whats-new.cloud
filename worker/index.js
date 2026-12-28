@@ -107,7 +107,7 @@ const FLUENT_REFRESH_BATCH_SIZE = 4;
 // one and already soft-passes inside the translation pipeline.
 const SOFT_QUALITY_REASONS = new Set(['title-too-long']);
 // Bump when the hard/soft split changes so stored decisions are scored again.
-const QUALITY_REFRESH_RULE = 'hard-v3';
+const QUALITY_REFRESH_RULE = 'hard-v4';
 const QUALITY_REFRESH_SCORE_BATCH = 20;
 // Default daily cap for the OPTIONAL fluent-Korean refresh pass (re-polishing
 // cards that already passed translation + AI review). This never gates new
@@ -1073,6 +1073,32 @@ function koreanTitleHasRepeatedWord(title) {
   return false;
 }
 
+// "Dashboard 대시보드": an English term immediately followed by its own Korean transliteration says the same word twice.
+const TITLE_TRANSLITERATIONS = {
+  dashboard: '대시보드', cluster: '클러스터', instance: '인스턴스', server: '서버', serverless: '서버리스',
+  agent: '에이전트', model: '모델', network: '네트워크', database: '데이터베이스', security: '보안',
+  runtime: '런타임', gateway: '게이트웨이', console: '콘솔', workflow: '워크플로', pipeline: '파이프라인',
+};
+function koreanTitleRepeatsTransliteration(title) {
+  const words = String(title || '').split(/[\s,:()]+/).filter(Boolean);
+  for (let i = 1; i < words.length; i++) {
+    const ko = TITLE_TRANSLITERATIONS[words[i - 1].toLowerCase()];
+    if (ko && words[i].startsWith(ko)) return true;
+  }
+  return false;
+}
+
+// A title that enumerates 4+ items ("A, B, C, D, E 연계 확장") is a list, not a headline.
+function koreanTitleIsList(title) {
+  return (String(title || '').match(/,/g) || []).length >= 4;
+}
+
+// A one-line summary of a long source ("…방법을 간소화했습니다.") carries nothing a reader can use.
+function koreanSummaryTooThin(summary, row) {
+  const src = String(row?.description_en || '').replace(/<[^>]+>/g, ' ').trim();
+  return String(summary || '').trim().length < 50 && src.length >= 500;
+}
+
 // The source states concrete figures with units/multipliers (4.6x, 32 vCPU, 244 GB, 8,500 milliseconds) but the
 // Korean summary carries none. Only flags when the source has 2+ distinct figures and the summary has 0 — digits
 // inside names (G7, EC2, Python 3.13) are not figures, so a card that keeps one real figure is never refreshed.
@@ -1381,6 +1407,9 @@ function assessTranslationQuality(record, row, lang) {
     if (/\d·\d/.test(`${title} ${summary} ${target} ${features}`)) reasons.push('version-corrupted');
     if (koreanTitleHasRepeatedWord(title)) reasons.push('title-repeated-word');
     if (koreanSummaryDropsSourceNumbers(summary, row)) reasons.push('summary-drops-specifics');
+    if (koreanTitleRepeatsTransliteration(title)) reasons.push('title-repeated-word');
+    if (koreanTitleIsList(title)) reasons.push('title-is-list');
+    if (koreanSummaryTooThin(summary, row)) reasons.push('summary-too-thin');
     if (koreanSecondSentenceIsRedundant(summary, title, target)) reasons.push('summary-redundant');
     if (/(?:^|\.\s+)(?:또한|이는|이를 통해)\s/.test(summary.replace(/^[^.]*\.\s+/, '. '))) reasons.push('summary-filler-connector');
     if (/(?:하세요|하십시오|바랍니다|해 보세요|해보세요)[.!]?(?:\s|$)/.test(summary)) reasons.push('summary-imperative');
