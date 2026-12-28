@@ -27,6 +27,30 @@ describe('Korean quality gate: observed production defects', () => {
     assert.ok(r.includes('title-repeated-word'));
   });
 
+  test('an English term followed by its Korean transliteration is a repeated word', () => {
+    const r = reasonsFor(
+      { title: 'Oracle Database Client Drivers Dashboard 대시보드, 클라이언트 드라이버 모니터링 기능 추가', summary: 'Oracle Database Client Drivers 대시보드로 드라이버 버전과 세션 수를 모니터링할 수 있습니다.' },
+      { title_en: 'Client Drivers Dashboard', description_en: 'Monitor drivers.' },
+    );
+    assert.ok(r.includes('title-repeated-word'));
+  });
+
+  test('a list-style title is flagged; a normal comma title is not', () => {
+    const row = { title_en: 'TIP', description_en: 'Trusted identity propagation.' };
+    const list = reasonsFor({ title: 'Amazon SageMaker, AWS Lake Formation, AWS Glue, Amazon EMR, Amazon Redshift 신뢰된 ID 전파 확장', summary: 'IAM Identity Center로 신뢰된 ID 전파를 여러 서비스에서 설정할 수 있습니다.' }, row);
+    assert.ok(list.includes('title-is-list'));
+    const ok = reasonsFor({ title: 'Amazon S3, 기본 저장소 클래스 설정 추가', summary: 'S3 Intelligent-Tiering을 기본 저장소 클래스로 설정할 수 있습니다.' }, row);
+    assert.equal(ok.includes('title-is-list'), false);
+  });
+
+  test('a very short summary of a long source is flagged; a short source is not', () => {
+    const longSrc = { title_en: 'X', description_en: 'word '.repeat(150) };
+    const thin = reasonsFor({ title: 'IAM 신뢰된 ID 전파 확장', summary: '신뢰된 ID 전파를 설정하는 방법을 간소화했습니다.' }, longSrc);
+    assert.ok(thin.includes('summary-too-thin'));
+    const shortSrc = reasonsFor({ title: 'IAM 신뢰된 ID 전파 확장', summary: '신뢰된 ID 전파를 설정하는 방법을 간소화했습니다.' }, { title_en: 'X', description_en: 'Short.' });
+    assert.equal(shortSrc.includes('summary-too-thin'), false);
+  });
+
   test('a summary that drops every figure of a numeric source is flagged; keeping one passes', () => {
     const row = { title_en: 'EC2 G7', description_en: 'G7 delivers up to 4.6x AI inference performance and 244 GB of memory.' };
     const dropped = reasonsFor({ title: 'Amazon EC2 G7 인스턴스 추가 리전 제공', summary: 'Amazon EC2 G7 인스턴스에서 성능이 향상됩니다. 더 많은 워크로드를 처리합니다.' }, row);
